@@ -18,7 +18,7 @@ services:
       - MONGODB_URI=${MONGODB_URI:-mongodb://mongo:27017/service-report-signing}
       - PORT=3001
       - NODE_ENV=production
-      # internal only — web reaches api via http://api:3001 (like immich: no host port)
+      # internal only — web reaches api via http://api:3001 (no host port published)
     depends_on:
       mongo:
         condition: service_healthy

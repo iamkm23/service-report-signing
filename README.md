@@ -165,8 +165,6 @@ Back up the bundled MongoDB volume:
 docker run --rm -v service-report-signing_mongo_data:/data -v "$(pwd)":/backup mongo:7 mongodump --out /backup/dump-$(date +%F)
 ```
 
-See [`docs/GHCR_DEPLOYMENT.md`](./docs/GHCR_DEPLOYMENT.md) for GHCR details and [`docs/DOMAIN_MAPPING.md`](./docs/DOMAIN_MAPPING.md) for domain/reverse-proxy notes.
-
 ## Local development (from source)
 
 Need Node 20.9+ and Docker (for MongoDB). Pick one path:

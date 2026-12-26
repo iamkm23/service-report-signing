@@ -1,0 +1,26 @@
+{
+  "name": "service-report-signing-monorepo",
+  "private": true,
+  "version": "1.0.0",
+  "license": "MIT",
+  "description": "Service report signing — Next.js frontend + Express + MongoDB backend (monorepo)",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently \"npm run dev --workspace=apps/api\" \"npm run dev --workspace=apps/web\"",
+    "dev:api": "npm run dev --workspace=apps/api",
+    "dev:web": "npm run dev --workspace=apps/web",
+    "build": "npm run build --workspace=apps/web",
+    "start:api": "npm run start --workspace=apps/api",
+    "start:web": "npm run start --workspace=apps/web",
+    "test": "npm test --workspace=apps/api"
+  },
+  "engines": {
+    "node": ">=20.9.0"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

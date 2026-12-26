@@ -1,0 +1,40 @@
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+
+  api:
+    image: ghcr.io/iamkm23/service-report-signing-api:latest
+    env_file: .env
+    environment:
+      - MONGODB_URI=${MONGODB_URI:-mongodb://mongo:27017/service-report-signing}
+      - PORT=3001
+      - NODE_ENV=production
+      # internal only — web reaches api via http://api:3001 (like immich: no host port)
+    depends_on:
+      mongo:
+        condition: service_healthy
+    restart: unless-stopped
+
+  web:
+    image: ghcr.io/iamkm23/service-report-signing-web:latest
+    env_file: .env
+    environment:
+      - API_URL=http://api:3001
+      - NODE_ENV=production
+    depends_on:
+      - api
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-2222}:3000"
+
+volumes:
+  mongo_data:

@@ -1,0 +1,15 @@
+AGENTS.md
+apps/web/AGENTS.md
+node_modules/
+.env
+.env.local
+.env.*
+!.env.example
+data/
+*.log
+*.tsbuildinfo
+.next/
+dist/
+.next
+apps/web/.next
+apps/web/out

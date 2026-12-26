@@ -98,13 +98,58 @@ Open `https://sign.yourdomain.com/admin` → **First-time setup**. Only `web` is
 
 ### Using MongoDB Atlas instead of the bundled container
 
-Set `MONGODB_URI` in `.env` to your Atlas URI and restart (`docker compose up -d`):
+**1) Point `.env` at Atlas** (no `docker-compose.yml` edit needed):
 
 ```env
 MONGODB_URI=mongodb+srv://user:pass@cluster.xxxxx.mongodb.net/service-report-signing?retryWrites=true&w=majority
 ```
 
-Whitelist the VPS IP in Atlas → Network Access. The bundled `mongo` container can stay running unused (or be removed together with the `depends_on` block in `docker-compose.yml`).
+Whitelist your server/public IP in **Atlas → Network Access**, then apply and verify:
+
+```bash
+docker compose up -d                    # recreates api with the new URI
+docker compose logs api | grep MongoDB  # should show mongodb+srv://...
+```
+
+At this point the app uses Atlas; the bundled `mongo` container just sits there unused. No compose edit is required.
+
+**2) Optional — remove the unused local MongoDB container.** Edit `docker-compose.yml` and comment out the entire `mongo:` service block **and** the `depends_on:` block under `api:` (commenting out `mongo:` alone is not enough because `api` depends on it):
+
+```yaml
+services:
+  # mongo:
+  #   image: mongo:7
+  #   restart: unless-stopped
+  #   volumes:
+  #     - mongo_data:/data/db
+  #   healthcheck:
+  #     test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+  #     interval: 5s
+  #     timeout: 3s
+  #     retries: 10
+  #     start_period: 10s
+
+  api:
+    image: ghcr.io/iamkm23/service-report-signing-api:latest
+    env_file: .env
+    environment:
+      # Keep this line — it passes the Atlas URI from .env into the container
+      - MONGODB_URI=${MONGODB_URI:-mongodb://mongo:27017/service-report-signing}
+      - PORT=3001
+      - NODE_ENV=production
+    # depends_on:
+    #   mongo:
+    #     condition: service_healthy
+    restart: unless-stopped
+```
+
+Then restart and remove the old local mongo container:
+
+```bash
+docker compose up -d --remove-orphans
+```
+
+The `mongo_data` volume (if any local data exists there) is left untouched; `--remove-orphans` only stops and removes the now-unused `mongo` container. Do **not** use `down -v`.
 
 ### Updates, logs & backups
 
